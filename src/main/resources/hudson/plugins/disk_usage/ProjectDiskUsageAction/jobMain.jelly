@@ -1,43 +1,47 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:t="/lib/hudson" xmlns:l="/lib/layout">
-    <j:if test="${(from.getAllDiskUsageWorkspace() > 0) || (from.getJobRootDirDiskUsage() > 0) || (from.getAllBuildsDiskUsage() > 0)}">
-        <table style="margin-left:1em;">
-            <t:summary icon="symbol-disk-usage plugin-disk-usage">
-                ${it.displayName}
+    <!-- the new job page shows the disk usage as a detail, see ProjectDiskUsageDetail -->
+    <l:userExperimentalFlag var="newJobPage" flagClassName="jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag" />
+    <j:if test="${!newJobPage}">
+        <j:if test="${(from.getAllDiskUsageWorkspace() > 0) || (from.getJobRootDirDiskUsage() > 0) || (from.getAllBuildsDiskUsage() > 0)}">
+            <table style="margin-left:1em;">
+                <t:summary icon="symbol-disk-usage plugin-disk-usage">
+                    ${it.displayName}
 
-                <table class="fileList">
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%Job}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getJobRootDirDiskUsage())}</td>
-                    </tr>
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%All builds}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getBuildsDiskUsage().get('all'))}</td>
-                    </tr>
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%Locked builds}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getBuildsDiskUsage().get('locked'))}</td>
-                    </tr>
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%All workspaces}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getAllDiskUsageWorkspace())}</td>
-                    </tr>
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%Agent workspaces}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getAllAgentWorkspaces())}</td>
-                    </tr>
-                    <tr>
-                        <td><l:icon class="icon-folder icon-sm" /></td>
-                        <td>${%Non-agent workspaces}</td>
-                        <td class="fileSize">${from.getSizeInString(from.getAllCustomOrNonAgentWorkspaces())}</td>
-                    </tr>
-                </table>
-            </t:summary>
-        </table>
+                    <table class="fileList">
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%Job}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getJobRootDirDiskUsage())}</td>
+                        </tr>
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%All builds}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getBuildsDiskUsage().get('all'))}</td>
+                        </tr>
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%Locked builds}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getBuildsDiskUsage().get('locked'))}</td>
+                        </tr>
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%All workspaces}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getAllDiskUsageWorkspace())}</td>
+                        </tr>
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%Agent workspaces}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getAllAgentWorkspaces())}</td>
+                        </tr>
+                        <tr>
+                            <td><l:icon class="icon-folder icon-sm" /></td>
+                            <td>${%Non-agent workspaces}</td>
+                            <td class="fileSize">${from.getSizeInString(from.getAllCustomOrNonAgentWorkspaces())}</td>
+                        </tr>
+                    </table>
+                </t:summary>
+            </table>
+        </j:if>
     </j:if>
 </j:jelly>

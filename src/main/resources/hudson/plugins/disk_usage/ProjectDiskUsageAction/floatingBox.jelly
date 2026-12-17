@@ -1,13 +1,17 @@
 <?jelly escape-by-default='true'?>
-<j:jelly xmlns:j="jelly:core">
-    <j:if test="${(from.getAllDiskUsageWorkspace() > 0) || (from.getJobRootDirDiskUsage() > 0) || (from.getAllBuildsDiskUsage() > 0)}">
-        <j:if test="${from.showGraph()}">
-            <div class="test-trend-caption">
-                ${%Disk Usage Trend}
-            </div>
-            <div>
-                <img src="diskUsage/graph/png?height=200&amp;width=500" lazymap="diskUsage/graph/map" alt="${%Disk Usage Trend}" />
-            </div>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+    <!-- the new job page shows the disk usage as a detail, see ProjectDiskUsageDetail -->
+    <l:userExperimentalFlag var="newJobPage" flagClassName="jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag" />
+    <j:if test="${!newJobPage}">
+        <j:if test="${(from.getAllDiskUsageWorkspace() > 0) || (from.getJobRootDirDiskUsage() > 0) || (from.getAllBuildsDiskUsage() > 0)}">
+            <j:if test="${from.showGraph()}">
+                <div class="test-trend-caption">
+                    ${%Disk Usage Trend}
+                </div>
+                <div>
+                    <img src="diskUsage/graph/png?height=200&amp;width=500" lazymap="diskUsage/graph/map" alt="${%Disk Usage Trend}" />
+                </div>
+            </j:if>
         </j:if>
     </j:if>
 </j:jelly>
