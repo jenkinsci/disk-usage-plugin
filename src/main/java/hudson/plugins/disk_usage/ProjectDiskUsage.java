@@ -105,7 +105,8 @@ public class ProjectDiskUsage implements Saveable {
                 return count;
             }
             for(File f: files) {
-                if(!FileUtils.isSymlink(f) && !f.isDirectory()) {
+                // builds are directories named by their number
+                if(f.isDirectory() && !FileUtils.isSymlink(f) && f.getName().matches("[0-9]+")) {
                     count++;
                 }
             }
