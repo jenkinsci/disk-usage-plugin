@@ -16,6 +16,7 @@ import hudson.model.FreeStyleProject;
 import hudson.model.TopLevelItem;
 import hudson.plugins.disk_usage.DiskUsagePlugin;
 import hudson.plugins.disk_usage.DiskUsageProperty;
+import hudson.plugins.disk_usage.DiskUsageUtil;
 import java.io.IOException;
 import net.sf.json.JSONObject;
 import org.htmlunit.FailingHttpStatusCodeException;
@@ -131,12 +132,12 @@ public class DiskUsagePluginTest {
     void testBuildInfoIsNoLoadedMultipleTimes(JenkinsRule j) throws Exception {
         AbstractProject<?,?> project = (AbstractProject<?,?>) j.jenkins.getItem("project1");
         AbstractBuild<?,?> build = project.getBuild("2");
-        DiskUsageProperty property = (DiskUsageProperty) project.getProperty(DiskUsageProperty.class);
-        int loadedBuilds = project._getRuns().getLoadedBuilds().size();
+        DiskUsageUtil.calculateDiskUsageForBuild(build.getId(), project);
         j.jenkins.reload();
         project = (AbstractProject<?,?>) j.jenkins.getItem("project1");
         build = project.getBuild("2");
-        property = (DiskUsageProperty) project.getProperty(DiskUsageProperty.class);
+        DiskUsageUtil.calculateDiskUsageForBuild(build.getId(), project);
+        DiskUsageProperty property = (DiskUsageProperty) project.getProperty(DiskUsageProperty.class);
         assertNotNull(property.getDiskUsageBuildInformation(2), "Should be loaded build 2");
         assertEquals(1, property.getDiskUsageOfBuilds().size(), "Only one build should be loaded into disk usage build information.");
 
