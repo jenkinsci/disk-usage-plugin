@@ -31,6 +31,7 @@ import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -457,7 +458,7 @@ public class DiskUsageUtil {
                 }
                 else {
                     // should not happen
-                    AbstractBuild newLoadedBuild = (AbstractBuild) project._getRuns().getById(buildId);
+                    AbstractBuild newLoadedBuild = Objects.requireNonNull((AbstractBuild) project._getRuns().getById(buildId));
                     information = new DiskUsageBuildInformation(buildId, newLoadedBuild.getTimeInMillis(), newLoadedBuild.getNumber(), buildSize);
                     property.getDiskUsage().addBuildInformation(information, null);
                 }
