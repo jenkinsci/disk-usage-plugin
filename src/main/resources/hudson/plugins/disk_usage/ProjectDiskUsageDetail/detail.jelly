@@ -1,0 +1,53 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+  <!-- the dialog renders its body on demand with only it and dialogId, so set the variables of the body inside it -->
+  <l:dialog title="${it.action.displayName}">
+    <div class="disk-usage-detail">
+      <j:set var="action" value="${it.action}" />
+      <table class="jenkins-table jenkins-table--small">
+        <tbody>
+          <tr>
+            <td>${%Job}</td>
+            <td>${action.getSizeInString(action.getJobRootDirDiskUsage())}</td>
+          </tr>
+          <tr>
+            <td>${%All builds}</td>
+            <td>${action.getSizeInString(action.getBuildsDiskUsage().get('all'))}</td>
+          </tr>
+          <tr>
+            <td>${%Locked builds}</td>
+            <td>${action.getSizeInString(action.getBuildsDiskUsage().get('locked'))}</td>
+          </tr>
+          <tr>
+            <td>${%All workspaces}</td>
+            <td>${action.getSizeInString(action.getAllDiskUsageWorkspace())}</td>
+          </tr>
+          <tr>
+            <td>${%Agent workspaces}</td>
+            <td>${action.getSizeInString(action.getAllAgentWorkspaces())}</td>
+          </tr>
+          <tr>
+            <td>${%Non-agent workspaces}</td>
+            <td>${action.getSizeInString(action.getAllCustomOrNonAgentWorkspaces())}</td>
+          </tr>
+        </tbody>
+      </table>
+      <j:if test="${action.showGraph()}">
+        <img src="${rootURL}/${it.object.url}${action.urlName}/graph/png?height=200&amp;width=500"
+             alt="${%Disk Usage Trend}" width="500" height="200" style="max-width: 100%; height: auto;" />
+      </j:if>
+    </div>
+  </l:dialog>
+
+  <button type="button"
+          class="jenkins-details__item"
+          data-type="dialog-opener"
+          data-dialog-id="${dialogId}">
+    <div class="jenkins-details__item__icon">
+      <l:icon src="${it.iconClassName}" />
+    </div>
+    <span>
+      ${it.displayName}
+    </span>
+  </button>
+</j:jelly>
