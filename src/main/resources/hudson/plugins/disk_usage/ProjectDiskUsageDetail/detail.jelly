@@ -32,7 +32,9 @@
           </tr>
         </tbody>
       </table>
-      <j:if test="${action.showGraph()}">
+      <!-- the new build page shows the trend in the trends of a build, see DiskUsageTrendChartProvider -->
+      <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag" />
+      <j:if test="${action.showGraph() and !newBuildPage}">
         <img src="${rootURL}/${it.object.url}${action.urlName}/graph/png?height=200&amp;width=500"
              alt="${%Disk Usage Trend}" width="500" height="200" style="max-width: 100%; height: auto;" />
       </j:if>

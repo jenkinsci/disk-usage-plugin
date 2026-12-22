@@ -13,6 +13,7 @@ import hudson.model.User;
 import java.util.Map;
 import jenkins.model.experimentalflags.UserExperimentalFlagsProperty;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,8 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
  * The disk usage of a job is a detail of the new job page, which opens a dialog with the disk usage of the builds and
- * workspaces, and the summary and trend of the classic job page.
+ * workspaces and, unless the new build page shows it in the trends of a build, its trend, and the summary and trend of
+ * the classic job page.
  */
 @WithJenkins
 class ProjectDiskUsageDetailTest {
@@ -37,6 +39,9 @@ class ProjectDiskUsageDetailTest {
         User.getById("classic", true);
         User.getById("alice", true)
                 .addProperty(new UserExperimentalFlagsProperty(Map.of("new-job-page.flag", "true")));
+        User.getById("bob", true)
+                .addProperty(new UserExperimentalFlagsProperty(
+                        Map.of("new-job-page.flag", "true", "new-build-page.flag", "true")));
         project = j.createFreeStyleProject("p");
         FreeStyleBuild build = j.buildAndAssertSuccess(project);
         DiskUsageTestUtil.getBuildDiskUsageAction(build).setDiskUsage(2048L);
@@ -60,6 +65,16 @@ class ProjectDiskUsageDetailTest {
     }
 
     @Test
+    void dialogShowsTrend() throws Exception {
+        assertThat(dialog("alice"), allOf(containsString("All builds"), containsString("diskUsage/graph/png")));
+    }
+
+    @Test
+    void dialogWithNewBuildPageHasNoTrend() throws Exception {
+        assertThat(dialog("bob"), allOf(containsString("All builds"), not(containsString("diskUsage/graph/png"))));
+    }
+
+    @Test
     void classicJobPageShowsSummaryAndTrend() throws Exception {
         HtmlPage page = jobPage("classic");
 
@@ -67,6 +82,25 @@ class ProjectDiskUsageDetailTest {
         assertThat(html, allOf(containsString("class=\"fileList\""), containsString("diskUsage/graph/map")));
         assertThat(page.querySelectorAll("button.jenkins-details__item").stream()
                 .anyMatch(button -> button.getTextContent().contains("Disk usage")), is(false));
+    }
+
+    /**
+     * Opens the dialog of the detail and returns its contents.
+     */
+    private String dialog(String user) throws Exception {
+        try (JenkinsRule.WebClient wc = j.createWebClient().login(user)) {
+            HtmlPage page = wc.getPage(project);
+            HtmlElement detail = page.querySelectorAll("button.jenkins-details__item").stream()
+                    .filter(button -> button.getTextContent().contains("Disk usage"))
+                    .map(HtmlElement.class::cast)
+                    .findFirst()
+                    .orElseThrow();
+            detail.click();
+            wc.waitForBackgroundJavaScript(5000);
+            DomNode dialog = page.querySelector(".jenkins-dialog .disk-usage-detail");
+            assertThat(dialog, notNullValue());
+            return dialog.asXml();
+        }
     }
 
     private HtmlPage jobPage(String user) throws Exception {
