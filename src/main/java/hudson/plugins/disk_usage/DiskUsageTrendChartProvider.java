@@ -7,6 +7,7 @@ import edu.hm.hafner.echarts.line.LineSeries;
 import edu.hm.hafner.echarts.line.LinesChartModel;
 import edu.hm.hafner.echarts.line.LinesDataSet;
 import edu.hm.hafner.echarts.line.SeriesBuilder;
+import hudson.Extension;
 import hudson.model.AbstractBuild;
 import hudson.model.Run;
 import io.jenkins.plugins.echarts.JenkinsPalette;
@@ -17,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import jenkins.model.Jenkins;
-import org.jenkinsci.plugins.variant.OptionalExtension;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 
@@ -26,7 +26,7 @@ import org.kohsuke.accmod.restrictions.NoExternalUse;
  * build; the sizes of the job directory and the workspaces are recorded for the job only, so they have no trend.
  */
 @Restricted(NoExternalUse.class)
-@OptionalExtension(requirePlugins = "metrics-aggregation")
+@Extension
 public class DiskUsageTrendChartProvider extends TrendChartProvider {
 
     static final String ID = "disk-usage";
