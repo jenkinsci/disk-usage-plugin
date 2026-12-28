@@ -14,8 +14,9 @@ import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
  * The disk usage of a job in the details of the new job page, opening a dialog with the disk usage of the builds and
- * workspaces and its trend. The classic job page shows them in the {@code jobMain.jelly} and {@code floatingBox.jelly}
- * of the {@link ProjectDiskUsageAction}.
+ * workspaces and, unless the new build page shows it in the trends of a build (see
+ * {@link DiskUsageTrendChartProvider}), its trend. The classic job page shows them in the {@code jobMain.jelly} and
+ * {@code floatingBox.jelly} of the {@link ProjectDiskUsageAction}.
  */
 @Restricted(NoExternalUse.class)
 public class ProjectDiskUsageDetail extends Detail {
